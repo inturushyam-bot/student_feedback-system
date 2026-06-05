@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Feedback System</title>
+  <meta name="description" content="A premium role-based student feedback and sentiment analysis portal.">
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Navigation Bar -->
+    <header class="app-header">
+      <div class="logo-section" onclick="app.navigateTo('landing')">
+        <div class="logo-icon">F</div>
+        <div class="logo-text">
+          <h1>FeedbackPortal</h1>
+          <p>Institutional Quality Assurance</p>
+        </div>
+      </div>
+      <div class="nav-user-info" id="navUserInfo" style="display: none;">
+        <div class="user-badge">
+          <span class="role-dot" id="userBadgeDot"></span>
+          <span id="userBadgeText">Guest</span>
+        </div>
+        <button class="btn-logout" onclick="app.logout()">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-body">
+
+      <!-- ================= 1. LANDING SCREEN ================= -->
+      <section id="screen-landing" class="screen active">
+        <h2 style="text-align: center; margin-bottom: 0.5rem; font-size: 2rem; font-weight: 800;">Welcome to Student Feedback Portal</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 3rem;">Please select your portal access path to continue.</p>
+        
+        <div class="landing-grid">
+          <!-- Student Access Card -->
+          <div class="glass-card portal-card" onclick="app.navigateTo('student-login')">
+            <div class="portal-icon">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3>Student Portal</h3>
+            <p>Share your feedback about subjects and teaching staff. Quick, secure, and anonymous.</p>
+            <button class="btn btn-primary">Enter Portal <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          
+          <!-- Faculty Access Card -->
+          <div class="glass-card portal-card" onclick="app.navigateTo('admin-login')">
+            <div class="portal-icon">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <h3>Faculty & Administration</h3>
+            <p>Access dashboards, edit subject configurations, analyze student feedback, and check metrics.</p>
+            <button class="btn btn-secondary">Enter Portal <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. STUDENT LOGIN SCREEN ================= -->
+      <section id="screen-student-login" class="screen">
+        <div class="glass-card" style="max-width: 480px; margin: 0 auto;">
+          <h2 class="card-title">Student Portal Login</h2>
+          
+          <form id="studentLoginForm" onsubmit="app.handleStudentLogin(event)">
+            <div class="form-group">
+              <label for="studentRoll">Roll Number</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-id-badge"></i>
+                <input type="text" id="studentRoll" class="form-control" placeholder="Enter Roll Number" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="studentDept">Department</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-building"></i>
+                <select id="studentDept" class="form-control" required>
+                  <option value="" disabled selected>Select Department</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="studentAttendance">Attendance</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-percentage"></i>
+                <input type="number" id="studentAttendance" class="form-control" placeholder="Enter attendance percentage" step="any" min="0" max="100" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Login to Portal</button>
+            <button type="button" class="btn btn-secondary btn-text" onclick="app.navigateTo('landing')">
+              <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 3. STUDENT FEEDBACK FORM SCREEN ================= -->
+      <section id="screen-student-feedback" class="screen">
+        <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+          <h2 class="card-title">Submit Student Feedback</h2>
+          <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem; font-size: 0.9rem;">
+            Your feedback is completely anonymous. Roll numbers are not saved with feedback submissions.
+          </p>
+
+          <form id="feedbackForm" onsubmit="app.handleFeedbackSubmit(event)">
+            <div class="form-group">
+              <label for="feedbackFaculty">Faculty Name</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-user-ninja"></i>
+                <input type="text" id="feedbackFaculty" class="form-control" placeholder="Enter Faculty Name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="feedbackSubject">Subject Name</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-book-open"></i>
+                <input type="text" id="feedbackSubject" class="form-control" placeholder="Enter Subject Name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="feedbackText">Feedback Description</label>
+              <textarea id="feedbackText" class="form-control no-icon" rows="5" placeholder="Share your honest experience about the class quality, speed, topics covered, and clarity..." style="resize: none;" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit Feedback</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 4. STUDENT FEEDBACK CONFIRMATION SCREEN ================= -->
+      <section id="screen-student-confirm" class="screen">
+        <div class="glass-card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+          <div class="feedback-success-card">
+            <div class="success-icon-check">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2>Feedback Submitted Successfully!</h2>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Thank you for your valuable response. Your verified attendance record:</p>
+            
+            <div class="attendance-display-large" id="confirmAttendanceDisplay">
+              88.5%
+            </div>
+            
+            <button class="btn btn-primary" onclick="app.logout()">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout & Close
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. ADMIN LOGIN SCREEN ================= -->
+      <section id="screen-admin-login" class="screen">
+        <div class="glass-card" style="max-width: 480px; margin: 0 auto;">
+          <h2 class="card-title">Admin & Faculty Login</h2>
+          
+          <form id="adminLoginForm" onsubmit="app.handleAdminLogin(event)">
+            <div class="form-group">
+              <label for="adminEmail">Gmail Address</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="adminEmail" class="form-control" placeholder="example@gmail.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="adminPassword">Password</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="adminPassword" class="form-control" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <div class="forgot-pwd-link" onclick="app.openForgotPwdModal()">Forgot Password?</div>
+
+            <button type="submit" class="btn btn-primary">Log In</button>
+            
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+              Don't have an admin account? 
+              <span style="color: var(--primary); cursor: pointer; font-weight: 600;" onclick="app.navigateTo('admin-register')">Register here</span>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-text" onclick="app.navigateTo('landing')">
+              <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 6. ADMIN REGISTER SCREEN ================= -->
+      <section id="screen-admin-register" class="screen">
+        <div class="glass-card" style="max-width: 550px; margin: 0 auto;">
+          <h2 class="card-title">Create Admin Account</h2>
+          
+          <form id="adminRegisterForm" onsubmit="app.handleAdminRegister(event)">
+            <div class="form-group">
+              <label for="regUsername">Full Name</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="regUsername" class="form-control" placeholder="Enter full name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regEmail">Gmail Address</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="regEmail" class="form-control" placeholder="must end with @gmail.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="regPassword" class="form-control" placeholder="Choose a secure password" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="regRole">Role Type</label>
+                <div class="input-icon-wrapper">
+                  <i class="fa-solid fa-user-gear"></i>
+                  <select id="regRole" class="form-control" onchange="app.handleRegRoleChange()" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="principal">Principal</option>
+                    <option value="hod">HOD</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="lab faculty">Lab Faculty</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" id="regDeptContainer">
+                <label for="regDept">Department</label>
+                <div class="input-icon-wrapper">
+                  <i class="fa-solid fa-building"></i>
+                  <select id="regDept" class="form-control">
+                    <option value="" disabled selected>Select Department</option>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Faculty ID Card (Proof Upload)</label>
+              <div class="file-upload-zone" onclick="document.getElementById('regIdFile').click()">
+                <div class="file-upload-icon">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div class="file-upload-text">
+                  <span>Click to upload</span> or drag and drop your photo
+                </div>
+                <input type="file" id="regIdFile" style="display: none;" accept="image/*" onchange="app.handleIdUpload(event)" required>
+              </div>
+              <div class="file-preview" id="regIdPreview">
+                <!-- Preview elements rendered here -->
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Proceed to Subjects Onboarding</button>
+            
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+              Already have an account? 
+              <span style="color: var(--primary); cursor: pointer; font-weight: 600;" onclick="app.navigateTo('admin-login')">Log In</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 7. ONBOARDING SUBJECTS SCREEN ================= -->
+      <section id="screen-onboard-subjects" class="screen">
+        <div class="glass-card" style="max-width: 550px; margin: 0 auto;">
+          <h2 class="card-title" id="onboardTitle">Configure Teaching Subjects</h2>
+          <p id="onboardDesc" style="color: var(--text-muted); text-align: center; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Please register the subjects you are teaching. You can enter any number of subjects.
+          </p>
+
+          <form id="onboardSubjectsForm" onsubmit="app.handleOnboardSubjects(event)">
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <label for="subjectInput">Subject Name</label>
+              <div class="form-row" style="grid-template-columns: 1fr auto; gap: 0.5rem;">
+                <input type="text" id="subjectInput" class="form-control no-icon" placeholder="e.g. Advanced Operating Systems">
+                <button type="button" class="btn btn-secondary" onclick="app.addSubjectFromInput()" style="width: auto; padding: 0.75rem 1.25rem;">
+                  <i class="fa-solid fa-plus"></i> Add
+                </button>
+              </div>
+            </div>
+
+            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 1.25rem;">Configured Subjects List:</label>
+            <div class="subject-tag-container" id="onboardTagsContainer">
+              <!-- Rendered tag elements here -->
+            </div>
+
+            <div class="onboard-actions">
+              <button type="submit" class="btn btn-primary" id="btnOnboardSubmit">Complete Registration & Login</button>
+              <button type="button" class="btn btn-secondary" id="btnOnboardSkip" onclick="app.skipOnboardSubjects()" style="display: none;">
+                Skip Onboarding
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 8. ADMIN DASHBOARD SCREEN ================= -->
+      <section id="screen-admin-dashboard" class="screen">
+        <div class="dashboard-grid">
+          
+          <!-- Sidebar Controls -->
+          <div class="dashboard-sidebar">
+            <div class="glass-card admin-card">
+              <img id="dashAdminAvatar" class="admin-avatar" src="" alt="Admin Profile">
+              <h3 id="dashAdminName" class="admin-name">Dr. Rajesh</h3>
+              <span id="dashAdminRole" class="admin-role">HOD</span>
+              <p id="dashAdminDept" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;"></p>
+            </div>
+            
+            <nav class="admin-nav">
+              <button class="admin-nav-item active" onclick="app.switchDashTab('feedbacks', this)">
+                <i class="fa-solid fa-comments"></i> Student Feedback
+              </button>
+              <button class="admin-nav-item" onclick="app.switchDashTab('analytics', this)">
+                <i class="fa-solid fa-chart-pie"></i> Visual Analytics
+              </button>
+              <button class="admin-nav-item" id="navItemSubjects" onclick="app.switchDashTab('subjects', this)">
+                <i class="fa-solid fa-book-bookmark"></i> Manage Subjects
+              </button>
+            </nav>
+          </div>
+
+          <!-- Main Dashboard Content Panels -->
+          <div class="dashboard-panels-container">
+            
+            <!-- A. FEEDBACK RECORDS VIEW TAB -->
+            <div id="pane-feedbacks" class="dash-content-pane active">
+              <div class="glass-card" style="padding: 2rem;">
+                
+                <div class="filter-bar">
+                  <h3 style="font-size: 1.25rem; font-weight: 700;">Student Responses</h3>
+                  
+                  <div class="filter-group">
+                    <label for="filterDept" style="font-size: 0.85rem; color: var(--text-muted);">Filter Department:</label>
+                    <select id="filterDept" class="filter-select" onchange="app.handleDashboardFilter()">
+                      <option value="ALL">All Departments</option>
+                      <!-- Populated dynamically -->
+                    </select>
+                  </div>
+                </div>
+
+                <div class="feedback-list-container" id="dashFeedbackList">
+                  <!-- Dynamic feedbacks list here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- B. VISUAL ANALYTICS GRAPH TAB -->
+            <div id="pane-analytics" class="dash-content-pane">
+              <div class="metrics-row">
+                <div class="metric-card">
+                  <div class="metric-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                    <i class="fa-solid fa-circle-up"></i>
+                  </div>
+                  <div class="metric-info">
+                    <h4>Positive Rate</h4>
+                    <p id="statPositivePct">0%</p>
+                  </div>
+                </div>
+                
+                <div class="metric-card">
+                  <div class="metric-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                    <i class="fa-solid fa-minus"></i>
+                  </div>
+                  <div class="metric-info">
+                    <h4>Neutral Rate</h4>
+                    <p id="statNeutralPct">0%</p>
+                  </div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                    <i class="fa-solid fa-circle-down"></i>
+                  </div>
+                  <div class="metric-info">
+                    <h4>Negative Rate</h4>
+                    <p id="statNegativePct">0%</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Graphing Layout -->
+              <div class="charts-grid">
+                <!-- Pie Chart Sentiment Analysis -->
+                <div class="chart-card">
+                  <h4>Sentiment Distribution <span style="font-weight: normal; font-size: 0.8rem; color: var(--text-muted);">Circle Metric</span></h4>
+                  <div class="chart-wrapper">
+                    <canvas id="chartSentimentPie"></canvas>
+                  </div>
+                </div>
+
+                <!-- Bar Graph 1: Academic Years -->
+                <div class="chart-card">
+                  <h4>Academic Years Feedback Breakdown</h4>
+                  <div class="chart-wrapper">
+                    <canvas id="chartAcademicYearsBar"></canvas>
+                  </div>
+                </div>
+
+                <!-- Bar Graph 2: Monthly breakdown -->
+                <div class="chart-card full-width">
+                  <h4>Current Year Sentiment Trend <span style="font-weight: normal; font-size: 0.8rem; color: var(--text-muted);">Percentage by Months</span></h4>
+                  <div class="chart-wrapper">
+                    <canvas id="chartMonthlyTrendBar"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- C. SUBJECT EDIT CONFIG TAB -->
+            <div id="pane-subjects" class="dash-content-pane">
+              <div class="glass-card" style="padding: 2rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Manage Teaching Subjects</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">
+                  Add or remove subjects that you currently instruct. This will update the available options for students.
+                </p>
+
+                <div class="form-group" style="margin-bottom: 0.5rem;">
+                  <label for="editSubjectInput">Add Subject Name</label>
+                  <div class="form-row" style="grid-template-columns: 1fr auto; gap: 0.5rem;">
+                    <input type="text" id="editSubjectInput" class="form-control no-icon" placeholder="e.g. Advanced Operating Systems">
+                    <button type="button" class="btn btn-secondary" onclick="app.addSubjectInDashboard()" style="width: auto; padding: 0.75rem 1.25rem;">
+                      <i class="fa-solid fa-plus"></i> Add
+                    </button>
+                  </div>
+                </div>
+
+                <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 1.5rem;">My Subjects List:</label>
+                <div class="subject-tag-container" id="editTagsContainer" style="margin-bottom: 1.5rem;">
+                  <!-- Rendered tags here -->
+                </div>
+
+                <button class="btn btn-primary" onclick="app.saveSubjectsChanges()" style="max-width: 200px;">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS SECTION ================= -->
+  
+  <!-- Forgot Password / Account Recovery Modal -->
+  <div class="modal-overlay" id="modalForgotPwd">
+    <div class="modal-container glass-card" style="padding: 2rem;">
+      <h3 style="margin-bottom: 1rem; text-align: center; font-size: 1.25rem;"><i class="fa-solid fa-key" style="color: var(--primary);"></i> Account Recovery</h3>
+      
+      <!-- Step 1: Input Gmail -->
+      <div id="pwdStep1">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Enter your registered Gmail. We will dispatch an OTP to verify your identity.
+        </p>
+        <div class="form-group">
+          <label for="recoveryEmail">Gmail Address</label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="recoveryEmail" class="form-control" placeholder="example@gmail.com">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="app.sendRecoveryOtp()">Send OTP Verification</button>
+      </div>
+
+      <!-- Step 2: Input OTP & New Password -->
+      <div id="pwdStep2" style="display: none;">
+        <div class="form-group">
+          <label for="recoveryOtp">OTP Code</label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-shield-halved"></i>
+            <input type="text" id="recoveryOtp" class="form-control" placeholder="Enter the OTP shown in notification">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="recoveryNewPassword">New Password</label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="recoveryNewPassword" class="form-control" placeholder="Minimum 6 characters">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="app.verifyOtpAndResetPassword()">Reset Password & Login</button>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-text" onclick="app.closeForgotPwdModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Load Code Scripts -->
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
